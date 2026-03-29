@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlaBlaCar — Analyse Data Strategy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-dark: #0B1628;
+    --blue-mid: #0F2040;
+    --accent: #00C8FF;
+    --accent2: #00E5A0;
+    --accent3: #FF6B35;
+    --white: #F4F6FA;
+    --muted: #8A9BB5;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(0,200,255,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--blue-dark);
+    color: var(--white);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ── SLIDES CONTAINER ── */
+  .slides-wrapper {
+    width: 100%;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 56px 72px;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  /* ── BACKGROUND DECORATIONS ── */
+  .slide::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,200,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .slide::after {
+    content: '';
+    position: absolute;
+    bottom: -100px;
+    left: -100px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(0,229,160,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ── GRID DOTS BG ── */
+  .slide-bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(138,155,181,0.12) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  /* ── HEADER ── */
+  .slide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .slide-part-tag {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(0,200,255,0.3);
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: rgba(0,200,255,0.06);
+  }
+
+  .slide-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+  }
+
+  /* ── TITLE ── */
+  .slide-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .slide-subtitle {
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--muted);
+    margin-bottom: 36px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .accent { color: var(--accent); }
+  .accent2 { color: var(--accent2); }
+  .accent3 { color: var(--accent3); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 48px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ── CARDS GRID ── */
+  .cards-grid {
+    display: grid;
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+    flex: 1;
+  }
+
+  .cards-grid.col2 { grid-template-columns: 1fr 1fr; }
+  .cards-grid.col3 { grid-template-columns: 1fr 1fr 1fr; }
+  .cards-grid.col4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    backdrop-filter: blur(4px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .card.green::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+  .card.orange::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .card.purple::before { background: linear-gradient(90deg, #A78BFA, transparent); }
+
+  .card-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .card.green .card-label { color: var(--accent2); }
+  .card.orange .card-label { color: var(--accent3); }
+  .card.purple .card-label { color: #A78BFA; }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .card-body {
+    font-size: 12.5px;
+    font-weight: 300;
+    color: rgba(244,246,250,0.75);
+    line-height: 1.6;
+  }
+
+  .card-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  .badge-prescriptif { background: rgba(0,229,160,0.15); color: var(--accent2); border: 1px solid rgba(0,229,160,0.3); }
+  .badge-predictif   { background: rgba(0,200,255,0.15); color: var(--accent); border: 1px solid rgba(0,200,255,0.3); }
+  .badge-diagnostic  { background: rgba(255,107,53,0.15); color: var(--accent3); border: 1px solid rgba(255,107,53,0.3); }
+
+  /* ── STAT BLOCKS ── */
+  .stat-block {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 10px 0;
+  }
+
+  .stat-big {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-big.green { color: var(--accent2); }
+  .stat-big.orange { color: var(--accent3); }
+
+  .stat-unit {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  /* ── LIST ── */
+  .bullet-list {
+    list-style: none;
+    position: relative;
+    z-index: 2;
+  }
+
+  .bullet-list li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(138,155,181,0.1);
+    font-size: 13px;
+    font-weight: 300;
+    color: rgba(244,246,250,0.85);
+    line-height: 1.55;
+  }
+
+  .bullet-list li:last-child { border-bottom: none; }
+
+  .bullet-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+
+  .bullet-dot.green { background: var(--accent2); }
+  .bullet-dot.orange { background: var(--accent3); }
+
+  .li-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--white);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ── TITLE SLIDE ── */
+  .title-slide {
+    justify-content: center;
+  }
+
+  .title-slide .big-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .title-slide .kpi-row {
+    display: flex;
+    gap: 40px;
+    margin-top: 48px;
+  }
+
+  .kpi-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .kpi-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .kpi-divider {
+    width: 1px;
+    background: rgba(138,155,181,0.2);
+    height: auto;
+  }
+
+  .tag-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(138,155,181,0.2);
+    color: var(--muted);
+  }
+
+  /* ── TABLE ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    position: relative;
+    z-index: 2;
+    font-size: 12.5px;
+  }
+
+  .data-table thead tr {
+    border-bottom: 1px solid rgba(0,200,255,0.2);
+  }
+
+  .data-table th {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 16px;
+    text-align: left;
+  }
+
+  .data-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(138,155,181,0.08);
+    color: rgba(244,246,250,0.85);
+    font-weight: 300;
+    line-height: 1.45;
+    vertical-align: top;
+  }
+
+  .data-table tr:last-child td { border-bottom: none; }
+
+  .data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .td-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--white);
+  }
+
+  /* ── FORMULA BOX ── */
+  .formula-box {
+    background: rgba(0,200,255,0.05);
+    border: 1px solid rgba(0,200,255,0.2);
+    border-radius: 10px;
+    padding: 18px 24px;
+    font-family: 'DM Mono', 'Courier New', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    position: relative;
+    z-index: 2;
+    margin: 10px 0;
+    line-height: 1.8;
+  }
+
+  .formula-box .formula-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 0;
+  }
+
+  .formula-box .formula-line.total {
+    border-top: 1px solid rgba(0,200,255,0.2);
+    margin-top: 8px;
+    padding-top: 10px;
+    font-weight: 700;
+  }
+
+  .formula-box .formula-line.total .f-val { color: var(--accent2); font-size: 16px; }
+
+  .f-label { color: var(--muted); font-size: 11px; font-family: 'DM Sans', sans-serif; font-weight: 400; }
+  .f-val { color: var(--white); font-family: 'Syne', sans-serif; font-weight: 700; }
+
+  /* ── MATRIX ── */
+  .matrix-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .matrix-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    writing-mode: vertical-lr;
+    transform: rotate(180deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  /* ── RISK CARD ── */
+  .risk-item {
+    display: flex;
+    gap: 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .risk-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .risk-content {}
+
+  .risk-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .risk-desc {
+    font-size: 12px;
+    font-weight: 300;
+    color: rgba(244,246,250,0.7);
+    line-height: 1.55;
+  }
+
+  /* ── NAVIGATION ── */
+  .nav {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 100;
+    background: rgba(11,22,40,0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(138,155,181,0.15);
+    border-radius: 40px;
+    padding: 10px 24px;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    transition: color 0.2s;
+    padding: 2px 6px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-btn:hover { color: var(--accent); }
+
+  .nav-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .nav-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--muted);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    opacity: 0.4;
+  }
+
+  .nav-dot.active {
+    background: var(--accent);
+    opacity: 1;
+    transform: scale(1.4);
+  }
+
+  .slide-counter {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    min-width: 36px;
+    text-align: center;
+  }
+
+  /* ── SECTION DIVIDER SLIDE ── */
+  .section-slide {
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .section-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 120px;
+    font-weight: 800;
+    color: rgba(0,200,255,0.06);
+    line-height: 1;
+    position: absolute;
+    right: 60px;
+    bottom: 40px;
+    letter-spacing: -0.05em;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    max-width: 600px;
+  }
+
+  /* ── CONCLUSION SLIDE ── */
+  .conclusion-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+    flex: 1;
+  }
+
+  .conclusion-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .conclusion-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    color: rgba(0,200,255,0.2);
+    line-height: 1;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ── ROI BOX ── */
+  .roi-box {
+    background: linear-gradient(135deg, rgba(0,229,160,0.1), rgba(0,200,255,0.05));
+    border: 1px solid rgba(0,229,160,0.25);
+    border-radius: 12px;
+    padding: 20px 24px;
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  .roi-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    color: var(--accent2);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .roi-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-wrap {
+    width: 100%;
+    height: 3px;
+    background: rgba(138,155,181,0.1);
+    border-radius: 2px;
+    position: relative;
+    z-index: 2;
+    margin: 10px 0 6px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* ── HUB SPOKE ── */
+  .hub-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    position: relative;
+    z-index: 2;
+    gap: 0;
+  }
+
+  .hub-center {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(0,200,255,0.1);
+    border: 2px solid rgba(0,200,255,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .hub-center-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .hub-center-sub {
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .spokes-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .spokes-col.left { align-items: flex-end; }
+  .spokes-col.right { align-items: flex-start; }
+
+  .spoke-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .spoke-line.left { flex-direction: row-reverse; }
+
+  .spoke-connector {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(0,200,255,0.5), transparent);
+  }
+
+  .spoke-connector.right { background: linear-gradient(90deg, transparent, rgba(0,200,255,0.5)); }
+
+  .spoke-node {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(0,200,255,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    min-width: 90px;
+  }
+
+  .spoke-node small {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── FRAMEWORK LAYERS ── */
+  .layer-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    position: relative;
+    z-index: 2;
+  }
+
+  .layer {
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .layer.l1 { background: rgba(0,200,255,0.07); border: 1px solid rgba(0,200,255,0.2); }
+  .layer.l2 { background: rgba(0,229,160,0.07); border: 1px solid rgba(0,229,160,0.2); }
+  .layer.l3 { background: rgba(167,139,250,0.07); border: 1px solid rgba(167,139,250,0.2); }
+
+  .layer-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    opacity: 0.3;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .l1 .layer-num { color: var(--accent); }
+  .l2 .layer-num { color: var(--accent2); }
+  .l3 .layer-num { color: #A78BFA; }
+
+  .layer-content {}
+  .layer-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .l1 .layer-title { color: var(--accent); }
+  .l2 .layer-title { color: var(--accent2); }
+  .l3 .layer-title { color: #A78BFA; }
+
+  .layer-desc {
+    font-size: 12px;
+    font-weight: 300;
+    color: rgba(244,246,250,0.7);
+    line-height: 1.55;
+  }
+
+  /* ── KEYBOARD HINT ── */
+  .key-hint {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    z-index: 100;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide.active .card,
+  .slide.active .risk-item,
+  .slide.active .layer,
+  .slide.active .conclusion-card {
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .slide.active .card:nth-child(1) { animation-delay: 0.1s; }
+  .slide.active .card:nth-child(2) { animation-delay: 0.18s; }
+  .slide.active .card:nth-child(3) { animation-delay: 0.26s; }
+  .slide.active .card:nth-child(4) { animation-delay: 0.34s; }
+  .slide.active .risk-item:nth-child(1) { animation-delay: 0.1s; }
+  .slide.active .risk-item:nth-child(2) { animation-delay: 0.2s; }
+  .slide.active .risk-item:nth-child(3) { animation-delay: 0.3s; }
+  .slide.active .layer:nth-child(1) { animation-delay: 0.1s; }
+  .slide.active .layer:nth-child(2) { animation-delay: 0.2s; }
+  .slide.active .layer:nth-child(3) { animation-delay: 0.3s; }
+  .slide.active .conclusion-card:nth-child(1) { animation-delay: 0.1s; }
+  .slide.active .conclusion-card:nth-child(2) { animation-delay: 0.2s; }
+  .slide.active .conclusion-card:nth-child(3) { animation-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<div class="key-hint">← → ou clic pour naviguer</div>
+
+<div class="slides-wrapper">
+
+  <!-- ═══════════════════════════════ SLIDE 0 : TITLE ═══════════════════════════════ -->
+  <div class="slide title-slide active" id="s0">
+    <div class="slide-bg-grid"></div>
+
+    <div class="slide-header">
+      <span class="slide-part-tag">Analyse Consultante</span>
+      <span class="slide-num">01 / 13</span>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;">
+      <p style="font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;">Data Strategy — Case Study</p>
+      <div class="big-title">BlaBlaCar<br><span class="accent">Data & Revenue</span><br>Analysis</div>
+
+      <div class="tag-row">
+        <span class="tag">Data Maturity</span>
+        <span class="tag">Revenue Impact</span>
+        <span class="tag">Org Design</span>
+        <span class="tag">RGPD</span>
+        <span class="tag">Dynamic Pricing</span>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-item">
+          <span class="kpi-val">+17,9M€</span>
+          <span class="kpi-label">Revenus additionnels identifiés</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-val">25x</span>
+          <span class="kpi-label">ROI modèle churn</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-val">5</span>
+          <span class="kpi-label">Use cases data actifs</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-val">4,7x</span>
+          <span class="kpi-label">Croissance revenu / 3 ans</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIG decorative number -->
+    <div class="section-number" style="font-size:220px;right:-20px;bottom:-30px;color:rgba(0,200,255,0.03);">BBC</div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 1 : SECTION I ═══════════════════════════════ -->
+  <div class="slide section-slide" id="s1">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Partie I</span>
+      <span class="slide-num">02 / 13</span>
+    </div>
+    <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <p class="section-label">Partie I — 3 questions</p>
+      <h1 class="section-title">Data Maturity<br><span class="accent">Diagnosis</span></h1>
+      <p style="font-size:14px;font-weight:300;color:var(--muted);margin-top:20px;max-width:480px;">Classification Gartner · Diagnostic 67% · Risques dynamic pricing</p>
+    </div>
+    <div class="section-number">I</div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 2 : Q1 GARTNER ═══════════════════════════════ -->
+  <div class="slide" id="s2">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Q1 — Maturité Data</span>
+      <span class="slide-num">03 / 13</span>
+    </div>
+    <h2 class="slide-title">Classification <span class="accent">Gartner</span></h2>
+    <p class="slide-subtitle">5 use cases analysés sur 4 niveaux de maturité analytique</p>
+    <div class="divider"></div>
+
+    <table class="data-table" style="position:relative;z-index:2;">
+      <thead>
+        <tr>
+          <th>Use Case</th>
+          <th>Niveau</th>
+          <th>Fonction</th>
+          <th>Justification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="td-name">Marketing Attribution</span></td>
+          <td><span class="card-badge badge-diagnostic">Diagnostic</span></td>
+          <td style="color:var(--muted);font-size:11px;">Marketing</td>
+          <td>Explique pourquoi le CAC a baissé — analyse causale rétrospective</td>
+        </tr>
+        <tr>
+          <td><span class="td-name">Fraud & Trust Scoring</span></td>
+          <td><span class="card-badge badge-predictif">Prédictif</span></td>
+          <td style="color:var(--muted);font-size:11px;">Trust & Safety</td>
+          <td>Score de risque sur un futur comportement frauduleux</td>
+        </tr>
+        <tr>
+          <td><span class="td-name">Churn Prediction</span></td>
+          <td><span class="card-badge badge-predictif">Prédictif</span></td>
+          <td style="color:var(--muted);font-size:11px;">Growth</td>
+          <td>Anticipe la probabilité de départ d'un utilisateur</td>
+        </tr>
+        <tr>
+          <td><span class="td-name">Supply-Demand Matching</span></td>
+          <td><span class="card-badge badge-prescriptif">Prescriptif</span></td>
+          <td style="color:var(--muted);font-size:11px;">Product / Ops</td>
+          <td>Le modèle alloue les ressources directement — sans intervention humaine</td>
+        </tr>
+        <tr>
+          <td><span class="td-name">Dynamic Price Suggestion</span></td>
+          <td><span class="card-badge badge-prescriptif">Prescriptif</span></td>
+          <td style="color:var(--muted);font-size:11px;">Revenue</td>
+          <td>Recommandation d'action en temps réel sur le levier prix</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:20px;background:rgba(0,200,255,0.05);border:1px solid rgba(0,200,255,0.15);border-radius:10px;padding:14px 20px;position:relative;z-index:2;">
+      <p style="font-size:11px;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;">📌 Conclusion maturité</p>
+      <p style="font-size:12.5px;font-weight:300;color:rgba(244,246,250,0.8);line-height:1.55;">Product/Revenue & Ops → <strong style="color:var(--white)">niveau prescriptif</strong>. Marketing reste en diagnostic — gap à combler vers l'attribution causale multi-touch. Trust & Safety mature sur la détection, à faire évoluer vers la <strong style="color:var(--white)">prévention prescriptive</strong>.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 3 : Q2 67% ═══════════════════════════════ -->
+  <div class="slide" id="s3">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Q2 — Rides non bookés</span>
+      <span class="slide-num">04 / 13</span>
+    </div>
+    <h2 class="slide-title">Pourquoi <span class="accent">67%</span> des rides ne se bookent pas ?</h2>
+    <p class="slide-subtitle">4 variables structurantes + 2 variables bonus</p>
+    <div class="divider"></div>
+
+    <div class="cards-grid col2" style="flex:1;">
+      <div class="card">
+        <div class="card-label">Variable 1</div>
+        <div class="card-title">⚖️ Mismatch Prix-Demande</div>
+        <div class="card-body">Le driver fixe librement son prix. Au-dessus de la médiane route, le taux de conversion s'effondre structurellement.</div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(138,155,181,0.1);">
+          <p style="font-size:10px;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase;font-weight:500;">Signal mesurable</p>
+          <p style="font-size:11px;color:var(--muted);margin-top:3px;">Distribution des prix par route vs taux de booking associé</p>
+        </div>
+      </div>
+      <div class="card green">
+        <div class="card-label">Variable 2</div>
+        <div class="card-title">⏱️ Lead Time de Publication</div>
+        <div class="card-body">Une annonce publiée 2h avant le départ laisse peu de temps à la demande de se manifester.</div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(138,155,181,0.1);">
+          <p style="font-size:10px;color:var(--accent2);letter-spacing:0.1em;text-transform:uppercase;font-weight:500;">Signal mesurable</p>
+          <p style="font-size:11px;color:var(--muted);margin-top:3px;">Corrélation (heure départ − heure publication) × taux booking</p>
+        </div>
+      </div>
+      <div class="card orange">
+        <div class="card-label">Variable 3</div>
+        <div class="card-title">🗺️ Asymétrie Offre/Demande</div>
+        <div class="card-body">Sur-approvisionnement sur Paris-Lyon un vendredi, manque de demande réelle sur d'autres corridors.</div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(138,155,181,0.1);">
+          <p style="font-size:10px;color:var(--accent3);letter-spacing:0.1em;text-transform:uppercase;font-weight:500;">Signal mesurable</p>
+          <p style="font-size:11px;color:var(--muted);margin-top:3px;">Ratio rides_publiés / recherches par corridor O-D</p>
+        </div>
+      </div>
+      <div class="card purple">
+        <div class="card-label">Variable 4</div>
+        <div class="card-title">⭐ Qualité Profil Driver</div>
+        <div class="card-body">Profil sans photo, sans évaluations ou récent génère de la méfiance côté passager.</div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(138,155,181,0.1);">
+          <p style="font-size:10px;color:#A78BFA;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;">Signal mesurable</p>
+          <p style="font-size:11px;color:var(--muted);margin-top:3px;">Taux de conversion segmenté par score de confiance conducteur</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:14px;position:relative;z-index:2;">
+      <div style="flex:1;background:rgba(255,255,255,0.03);border:1px dashed rgba(138,155,181,0.2);border-radius:8px;padding:10px 14px;">
+        <p style="font-size:10px;color:var(--muted);font-weight:500;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">Bonus A</p>
+        <p style="font-size:12px;font-weight:300;color:rgba(244,246,250,0.7);">Flexibilité horaire — plages larges convertissent mieux</p>
+      </div>
+      <div style="flex:1;background:rgba(255,255,255,0.03);border:1px dashed rgba(138,155,181,0.2);border-radius:8px;padding:10px 14px;">
+        <p style="font-size:10px;color:var(--muted);font-weight:500;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;">Bonus B</p>
+        <p style="font-size:12px;font-weight:300;color:rgba(244,246,250,0.7);">Nombre de places — plus de places = probabilité de booking partiel plus haute</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 4 : Q3 RISQUES ═══════════════════════════════ -->
+  <div class="slide" id="s4">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Q3 — Dynamic Pricing P2P</span>
+      <span class="slide-num">05 / 13</span>
+    </div>
+    <h2 class="slide-title">3 Risques du <span class="accent3">Dynamic Pricing</span></h2>
+    <p class="slide-subtitle">Sur une plateforme de partage des frais, les risques sont asymétriques</p>
+    <div class="divider"></div>
+
+    <div class="risk-item">
+      <div class="risk-icon">🤝</div>
+      <div class="risk-content">
+        <div class="risk-title" style="color:var(--accent3);">R1 — Érosion de la confiance & perception d'injustice</div>
+        <div class="risk-desc">BlaBlaCar est fondée sur le partage des frais, pas sur l'optimisation de marge. Si les passagers perçoivent que le prix monte à mesure que leur intention d'achat est détectée (search pattern), la plateforme perd son positionnement de confiance. D'autant plus sensible que les drivers ne contrôlent plus leur propre tarif.</div>
+      </div>
+    </div>
+
+    <div class="risk-item">
+      <div class="risk-icon">⚖️</div>
+      <div class="risk-content">
+        <div class="risk-title" style="color:#A78BFA;">R2 — Risque réglementaire : RGPD & droit de la consommation</div>
+        <div class="risk-desc">Utiliser des données comportementales pour moduler les prix peut constituer de la <strong style="color:var(--white)">discrimination tarifaire</strong> si elle cible des profils socio-démographiques inférés. Le RGPD impose transparence + droit d'opt-out explicite. Exposition CNIL non négligeable.</div>
+      </div>
+    </div>
+
+    <div class="risk-item">
+      <div class="risk-icon">🔀</div>
+      <div class="risk-content">
+        <div class="risk-title" style="color:var(--accent2);">R3 — Désintermédiation</div>
+        <div class="risk-desc">Si les drivers constatent que leurs courses sont vendues plus cher que ce qu'ils ont fixé et que BlaBlaCar capte le surplus via la commission → contournement de la plateforme via <strong style="color:var(--white)">groupes Facebook Covoiturage</strong> ou arrangements directs. Risque réel à cette échelle.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 5 : SECTION II ═══════════════════════════════ -->
+  <div class="slide section-slide" id="s5">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Partie II</span>
+      <span class="slide-num">06 / 13</span>
+    </div>
+    <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <p class="section-label">Partie II — 3 questions</p>
+      <h1 class="section-title">Revenue Impact<br><span class="accent">Calculation</span></h1>
+      <p style="font-size:14px;font-weight:300;color:var(--muted);margin-top:20px;max-width:480px;">Dynamic pricing · Churn model ROI · Impact combiné & limites</p>
+    </div>
+    <div class="section-number">II</div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 6 : Q4 PRICING ═══════════════════════════════ -->
+  <div class="slide" id="s6">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Q4 — Dynamic Pricing</span>
+      <span class="slide-num">07 / 13</span>
+    </div>
+    <h2 class="slide-title">Simulation <span class="accent">+5%</span> Commission</h2>
+    <p class="slide-subtitle">Impact mécanique sur le revenu — volume constant à 52M bookings</p>
+    <div class="divider"></div>
+
+    <div class="two-col">
+      <div>
+        <div class="formula-box">
+          <div class="formula-line">
+            <span class="f-label">Baseline revenue</span>
+            <span class="f-val">52 M × 2,65 € = 137,8 M€</span>
+          </div>
+          <div class="formula-line">
+            <span class="f-label">Commission +5%</span>
+            <span class="f-val">52 M × 2,7825 € = 144,7 M€</span>
+          </div>
+          <div class="formula-line total">
+            <span class="f-label">Gain incrémental</span>
+            <span class="f-val" style="color:var(--accent2);">+ 6,9 M€ (+5%)</span>
+          </div>
+        </div>
+
+        <div style="background:rgba(0,200,255,0.05);border:1px solid rgba(0,200,255,0.15);border-radius:10px;padding:14px 18px;margin-top:14px;">
+          <p style="font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:0.12em;font-weight:500;margin-bottom:6px;">Note méthodologique</p>
+          <p style="font-size:12px;font-weight:300;color:rgba(244,246,250,0.75);line-height:1.6;">Le gain est mécaniquement égal à +5% du baseline puisque seul le prix unitaire augmente, le volume restant constant. <strong style="color:var(--white)">L'enjeu réel est de valider que l'élasticité-prix est suffisamment faible</strong> pour que ce volume ne baisse pas.</p>
+        </div>
+      </div>
+
+      <div>
+        <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;padding:20px;height:100%;display:flex;flex-direction:column;justify-content:center;gap:20px;">
+          <div>
+            <p style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:500;margin-bottom:8px;">Baseline</p>
+            <div class="stat-block">
+              <span class="stat-big">138<span style="font-size:20px;">M€</span></span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:100%;background:rgba(138,155,181,0.3);"></div></div>
+          </div>
+          <div>
+            <p style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:500;margin-bottom:8px;">Après dynamic pricing</p>
+            <div class="stat-block">
+              <span class="stat-big green">144,7<span style="font-size:20px;">M€</span></span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:105%;"></div></div>
+          </div>
+          <div style="background:rgba(0,229,160,0.08);border:1px solid rgba(0,229,160,0.2);border-radius:8px;padding:12px 16px;text-align:center;">
+            <p style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent2);">+6,9 M€</p>
+            <p style="font-size:11px;color:var(--muted);">Revenu additionnel annuel</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 7 : Q5 CHURN ═══════════════════════════════ -->
+  <div class="slide" id="s7">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Q5 — Churn Model</span>
+      <span class="slide-num">08 / 13</span>
+    </div>
+    <h2 class="slide-title">ROI du modèle <span class="accent">Churn Prediction</span></h2>
+    <p class="slide-subtitle">Valeur préservée vs coût de construction du modèle</p>
+    <div class="divider"></div>
+
+    <div class="two-col">
+      <div>
+        <div class="formula-box">
+          <div class="formula-line">
+            <span class="f-label">Passagers à risque (8% × 52M)</span>
+            <span class="f-val">4 160 000</span>
+          </div>
+          <div class="formula-line">
+            <span class="f-label">Churn réduit de 18%</span>
+            <span class="f-val">748 800 retenus</span>
+          </div>
+          <div class="formula-line">
+            <span class="f-label">LTV annuelle / passager</span>
+            <span class="f-val">× 28 €</span>
+          </div>
+          <div class="formula-line total">
+            <span class="f-label">Valeur préservée</span>
+            <span class="f-val" style="color:var(--accent2);">20,97 M€</span>
+          </div>
+        </div>
+
+        <div class="formula-box" style="margin-top:12px;border-color:rgba(0,229,160,0.25);">
+          <div class="formula-line">
+            <span class="f-label">Bénéfice net (20,97M − 800k coût)</span>
+            <span class="f-val">20,17 M€</span>
+          </div>
+          <div class="formula-line total">
+            <span class="f-label">ROI</span>
+            <span class="f-val" style="color:var(--accent2);font-size:20px;">25,2×</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="roi-box">
+          <div class="roi-val">25x</div>
+          <div class="roi-label">ROI — pour 800k€ investis</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(138,155,181,0.15);border-radius:10px;padding:16px 18px;">
+          <p style="font-size:11px;color:var(--accent2);font-weight:500;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">Test de robustesse</p>
+          <p style="font-size:12px;font-weight:300;color:rgba(244,246,250,0.75);line-height:1.55;">Avec une décote conservatrice de <strong style="color:var(--white)">50%</strong> sur toutes les hypothèses (LTV surestimée, passagers qui auraient churné naturellement) :</p>
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+            <span style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--accent);">&gt;12×</span>
+            <span style="font-size:12px;color:var(--muted);">ROI minimum sous hypothèses conservatrices</span>
+          </div>
+        </div>
+        <div style="background:rgba(255,107,53,0.06);border:1px solid rgba(255,107,53,0.2);border-radius:10px;padding:12px 16px;">
+          <p style="font-size:11px;color:var(--accent3);font-weight:500;margin-bottom:4px;">⚠️ Limite critique</p>
+          <p style="font-size:11px;font-weight:300;color:rgba(244,246,250,0.7);">Les 18% sont des chiffres internes. Un A/B test est nécessaire pour isoler l'effet causal vs regression to the mean.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 8 : Q6 COMBINE ═══════════════════════════════ -->
+  <div class="slide" id="s8">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Q6 — Impact Combiné</span>
+      <span class="slide-num">09 / 13</span>
+    </div>
+    <h2 class="slide-title">+<span class="accent2">17,9 M€</span> combinés — et ses limites</h2>
+    <p class="slide-subtitle">+13% sur le baseline de 138M€ · Deux hypothèses clés à challenger</p>
+    <div class="divider"></div>
+
+    <div class="two-col">
+      <div>
+        <p style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:500;margin-bottom:14px;">Hypothèses embarquées</p>
+        <ul class="bullet-list">
+          <li>
+            <div class="bullet-dot"></div>
+            <div>
+              <span class="li-label">H1 — Indépendance des effets</span>
+              Le modèle additionne les gains sans interaction. Un utilisateur retenu et exposé au pricing génère un impact légèrement supérieur → l'effet joint est <strong style="color:var(--white)">sous-estimé</strong>.
+            </div>
+          </li>
+          <li>
+            <div class="bullet-dot green"></div>
+            <div>
+              <span class="li-label">H2 — Conversion des retenus au rythme moyen</span>
+              Les 4M d'utilisateurs "à risque" ont par définition une fréquence d'usage plus faible → cette hypothèse <strong style="color:var(--white)">surestime probablement le gain</strong>.
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <p style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:500;margin-bottom:14px;">Limites critiques</p>
+        <div style="background:rgba(255,107,53,0.07);border:1px solid rgba(255,107,53,0.2);border-radius:10px;padding:14px 16px;margin-bottom:12px;">
+          <p style="font-size:12px;font-weight:700;color:var(--accent3);margin-bottom:5px;">L1 — Élasticité-prix non modélisée</p>
+          <p style="font-size:12px;font-weight:300;color:rgba(244,246,250,0.7);line-height:1.5;">Le +5% commission suppose un volume constant à 52M. Si la hausse réduit la demande, le gain réel sera inférieur à 6,9M€. <strong style="color:var(--white)">Point critique avant tout déploiement.</strong></p>
+        </div>
+        <div style="background:rgba(255,107,53,0.07);border:1px solid rgba(255,107,53,0.2);border-radius:10px;padding:14px 16px;">
+          <p style="font-size:12px;font-weight:700;color:var(--accent3);margin-bottom:5px;">L2 — Causalité non établie du churn model</p>
+          <p style="font-size:12px;font-weight:300;color:rgba(244,246,250,0.7);line-height:1.5;">Les 18% peuvent inclure du regression to the mean. <strong style="color:var(--white)">Un A/B test proprement conçu est indispensable</strong> pour isoler l'effet causal.</p>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:16px;margin-top:16px;background:rgba(0,229,160,0.07);border:1px solid rgba(0,229,160,0.2);border-radius:10px;padding:14px 18px;">
+          <div>
+            <p style="font-size:10px;color:var(--accent2);text-transform:uppercase;letter-spacing:0.1em;font-weight:500;">Impact total estimé</p>
+            <p style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--accent2);letter-spacing:-0.02em;">+17,9 M€</p>
+            <p style="font-size:11px;color:var(--muted);">soit +13% du baseline</p>
+          </div>
+          <div style="flex:1;border-left:1px solid rgba(0,229,160,0.2);padding-left:16px;">
+            <div style="margin-bottom:8px;">
+              <p style="font-size:10px;color:var(--muted);">Dynamic pricing</p>
+              <p style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--white);">+6,9 M€</p>
+            </div>
+            <div>
+              <p style="font-size:10px;color:var(--muted);">Churn model</p>
+              <p style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--white);">+11,0 M€</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 9 : SECTION III ═══════════════════════════════ -->
+  <div class="slide section-slide" id="s9">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Partie III</span>
+      <span class="slide-num">10 / 13</span>
+    </div>
+    <div style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <p class="section-label">Partie III — 3 questions</p>
+      <h1 class="section-title">Data Strategy &<br><span class="accent">Org Design</span></h1>
+      <p style="font-size:14px;font-weight:300;color:var(--muted);margin-top:20px;max-width:480px;">Hub & Spoke · Fraud scoring threshold · Data B2B</p>
+    </div>
+    <div class="section-number">III</div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 10 : Q7 HUB SPOKE ═══════════════════════════════ -->
+  <div class="slide" id="s10">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Q7 — Organisation Data</span>
+      <span class="slide-num">11 / 13</span>
+    </div>
+    <h2 class="slide-title">Recommandation : modèle <span class="accent">Hub & Spoke</span></h2>
+    <p class="slide-subtitle">22 pays · 4 fonctions critiques · Marketplace bi-face → ni centralisé pur, ni fédéré pur</p>
+    <div class="divider"></div>
+
+    <div class="two-col" style="align-items:start;gap:24px;">
+      <div>
+        <div class="hub-diagram" style="flex:unset;height:260px;">
+          <!-- Left spokes -->
+          <div class="spokes-col left" style="margin-right:-10px;">
+            <div class="spoke-line left">
+              <div class="spoke-node">Product<small>1-2 ML Eng.</small></div>
+              <div class="spoke-connector" style="background:linear-gradient(90deg, transparent, rgba(0,200,255,0.5));"></div>
+            </div>
+            <div class="spoke-line left">
+              <div class="spoke-node">Trust & Safety<small>1-2 Analysts</small></div>
+              <div class="spoke-connector" style="background:linear-gradient(90deg, transparent, rgba(0,200,255,0.5));"></div>
+            </div>
+          </div>
+          <!-- Hub -->
+          <div class="hub-center">
+            <div class="hub-center-label">HUB</div>
+            <div class="hub-center-sub">8-12 personnes<br>Data Platform<br>Gouvernance RGPD<br>North Star Metrics</div>
+          </div>
+          <!-- Right spokes -->
+          <div class="spokes-col right" style="margin-left:-10px;">
+            <div class="spoke-line">
+              <div class="spoke-connector right"></div>
+              <div class="spoke-node">Growth<small>1-2 Analysts</small></div>
+            </div>
+            <div class="spoke-line">
+              <div class="spoke-connector right"></div>
+              <div class="spoke-node">Marketing<small>1-2 Analysts</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:rgba(0,200,255,0.05);border:1px solid rgba(0,200,255,0.15);border-radius:8px;padding:10px 14px;margin-top:8px;">
+          <p style="font-size:11px;font-weight:300;color:rgba(244,246,250,0.7);">Adopté par <strong style="color:var(--white)">Airbnb, Spotify, Booking.com</strong> à des stades de croissance comparables à BlaBlaCar.</p>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:500;margin-bottom:12px;">Tradeoffs des modèles</p>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(138,155,181,0.1);border-radius:10px;overflow:hidden;margin-bottom:12px;">
+          <div style="background:rgba(0,200,255,0.08);padding:10px 14px;border-bottom:1px solid rgba(138,155,181,0.1);">
+            <p style="font-size:11px;font-weight:700;color:var(--accent);">✓ Centralisé</p>
+          </div>
+          <div style="padding:10px 14px;">
+            <p style="font-size:11px;font-weight:300;color:rgba(244,246,250,0.7);">Gouvernance unifiée, économies d'échelle, cohérence métriques</p>
+            <p style="font-size:11px;font-weight:500;color:var(--accent3);margin-top:4px;">✗ Goulot d'étranglement, backlog long, faible ownership métier</p>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(138,155,181,0.1);border-radius:10px;overflow:hidden;margin-bottom:12px;">
+          <div style="background:rgba(0,229,160,0.08);padding:10px 14px;border-bottom:1px solid rgba(138,155,181,0.1);">
+            <p style="font-size:11px;font-weight:700;color:var(--accent2);">✓ Fédéré</p>
+          </div>
+          <div style="padding:10px 14px;">
+            <p style="font-size:11px;font-weight:300;color:rgba(244,246,250,0.7);">Time-to-insight court, forte proximité métier, ownership naturel</p>
+            <p style="font-size:11px;font-weight:500;color:var(--accent3);margin-top:4px;">✗ Silos, duplication, incohérences métriques entre squads</p>
+          </div>
+        </div>
+        <div style="background:rgba(0,200,255,0.08);border:2px solid rgba(0,200,255,0.3);border-radius:10px;padding:12px 14px;">
+          <p style="font-size:11px;font-weight:700;color:var(--accent);">🎯 Hub & Spoke — Notre recommandation</p>
+          <p style="font-size:11px;font-weight:300;color:rgba(244,246,250,0.8);margin-top:4px;">Le meilleur des deux mondes : standards centraux + delivery décentralisé. L'équilibre optimal pour une marketplace à 22 pays.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 11 : Q8 FRAUD ═══════════════════════════════ -->
+  <div class="slide" id="s11">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Q8 — Fraud Scoring Threshold</span>
+      <span class="slide-num">12 / 13</span>
+    </div>
+    <h2 class="slide-title">Calibration du <span class="accent3">Seuil Optimal</span></h2>
+    <p class="slide-subtitle">Coûts asymétriques → baisser le seuil pour privilégier le recall</p>
+    <div class="divider"></div>
+
+    <div class="two-col">
+      <div>
+        <div class="cards-grid col2" style="margin-bottom:16px;">
+          <div class="card orange" style="text-align:center;">
+            <div class="card-label">Faux Positif</div>
+            <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--accent3);margin:8px 0;">45€</div>
+            <div class="card-body">Driver légitime bloqué + 0,3 NPS → perte directe + attrition</div>
+          </div>
+          <div class="card" style="text-align:center;">
+            <div class="card-label">Faux Négatif</div>
+            <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--accent);margin:8px 0;">120€</div>
+            <div class="card-body">Fraude non détectée → chargeback + coûts opérationnels</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-line">
+            <span class="f-label">Règle de décision (Bayes coût)</span>
+            <span class="f-val">C_FP / C_FN = 0,375</span>
+          </div>
+          <div class="formula-line">
+            <span class="f-label">Interprétation</span>
+            <span class="f-val">FN coûte 2,7× le FP</span>
+          </div>
+          <div class="formula-line total">
+            <span class="f-label">Seuil recommandé</span>
+            <span class="f-val" style="color:var(--accent3);">0,35 au lieu de 0,5</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <p style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:500;">Implications opérationnelles</p>
+        <ul class="bullet-list">
+          <li>
+            <div class="bullet-dot orange"></div>
+            <div>
+              <span class="li-label">Seuil abaissé à 0,35</span>
+              On accepte plus de faux positifs pour ne pas manquer les fraudes — dont le coût est 2,7× plus élevé.
+            </div>
+          </li>
+          <li>
+            <div class="bullet-dot"></div>
+            <div>
+              <span class="li-label">Zone grise → revue humaine</span>
+              Scores dans [0,30 – 0,55] : revue humaine pour limiter l'impact NPS des blocages injustifiés.
+            </div>
+          </li>
+          <li>
+            <div class="bullet-dot green"></div>
+            <div>
+              <span class="li-label">Monitoring continu precision/recall</span>
+              Alertes si le coût agrégé dépasse un seuil cible mensuel.
+            </div>
+          </li>
+        </ul>
+
+        <div style="background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.2);border-radius:10px;padding:14px 16px;margin-top:4px;">
+          <p style="font-size:11px;color:var(--accent3);font-weight:700;margin-bottom:4px;">Logique clé à retenir</p>
+          <p style="font-size:12px;font-weight:300;color:rgba(244,246,250,0.75);line-height:1.5;">On <strong style="color:var(--white)">privilégie le recall sur la precision</strong>. Accepter davantage de faux positifs est rationnel dès que le coût unitaire d'une fraude manquée est significativement supérieur.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ SLIDE 12 : Q9 DATA B2B + SYNTHESE ═══════════════════════════════ -->
+  <div class="slide" id="s12">
+    <div class="slide-bg-grid"></div>
+    <div class="slide-header">
+      <span class="slide-part-tag">Q9 + Synthèse</span>
+      <span class="slide-num">13 / 13</span>
+    </div>
+    <h2 class="slide-title">Données B2B & <span class="accent">Framework Gouvernance</span></h2>
+    <p class="slide-subtitle">3 bénéfices · 3 risques · Modèle en 3 couches</p>
+    <div class="divider"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;position:relative;z-index:2;">
+      <!-- Bénéfices -->
+      <div>
+        <p style="font-size:10px;color:var(--accent2);text-transform:uppercase;letter-spacing:0.12em;font-weight:500;margin-bottom:10px;">Bénéfices stratégiques</p>
+        <ul class="bullet-list" style="margin-bottom:16px;">
+          <li><div class="bullet-dot green"></div><div><span class="li-label">Revenus B2B récurrents</span>Données OD interurbaines uniques — non réplicables par GPS ou opérateurs transport.</div></li>
+          <li><div class="bullet-dot green"></div><div><span class="li-label">Positionnement institutionnel</span>Partenaire DGTM/ADEME → relations réglementaires + subventions mobilité durable.</div></li>
+          <li><div class="bullet-dot green"></div><div><span class="li-label">Valorisation M&A / IPO</span>Modèle "data + marketplace" → multiples de valorisation améliorés.</div></li>
+        </ul>
+
+        <p style="font-size:10px;color:var(--accent3);text-transform:uppercase;letter-spacing:0.12em;font-weight:500;margin-bottom:10px;">Risques</p>
+        <ul class="bullet-list">
+          <li><div class="bullet-dot orange"></div><div><span class="li-label">Ré-identification RGPD</span>4 points spatio-temporels → 95% des individus identifiables. Violation = crise de confiance irréparable.</div></li>
+          <li><div class="bullet-dot orange"></div><div><span class="li-label">Rupture du contrat de confiance</span>Les users partagent pour le covoiturage, pas pour alimenter une base B2B.</div></li>
+          <li><div class="bullet-dot orange"></div><div><span class="li-label">Concentration client unique</span>Réforme budgétaire des collectivités → flux fragilisé overnight.</div></li>
+        </ul>
+      </div>
+
+      <!-- Framework -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <p style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;font-weight:500;margin-bottom:0;">Framework gouvernance — 3 couches</p>
+
+        <div class="layer l1">
+          <div class="layer-num">1</div>
+          <div class="layer-content">
+            <div class="layer-title">Technique — Privacy by Design</div>
+            <div class="layer-desc">k-anonymity ≥ 5 · Differential privacy sur flux rares · Agrégation hebdomadaire min. · Suppression corridors &lt; 50 trajets/semaine</div>
+          </div>
+        </div>
+        <div class="layer l2">
+          <div class="layer-num">2</div>
+          <div class="layer-content">
+            <div class="layer-title">Contractuel — Licences strictes</div>
+            <div class="layer-desc">Pas de revente · Pas de croisement de bases · Audit annuel · Accès limité au secteur public & recherche dans un 1er temps</div>
+          </div>
+        </div>
+        <div class="layer l3">
+          <div class="layer-num">3</div>
+          <div class="layer-content">
+            <div class="layer-title">Gouvernance interne</div>
+            <div class="layer-desc">Comité Data Ethics trimestriel · DPO en amont de chaque contrat · Rapport de transparence annuel (modèle Doctolib / OVHcloud)</div>
+          </div>
+        </div>
+
+        <div style="background:rgba(0,200,255,0.07);border:1px solid rgba(0,200,255,0.2);border-radius:8px;padding:12px 14px;margin-top:2px;">
+          <p style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px;">🎯 3 priorités pour la direction</p>
+          <p style="font-size:11px;font-weight:300;color:rgba(244,246,250,0.75);line-height:1.55;"><span style="color:var(--white);font-weight:500;">(1)</span> Valider les impacts par A/B tests avant de scaler · <span style="color:var(--white);font-weight:500;">(2)</span> Calibrer le seuil fraud vers plus de recall · <span style="color:var(--white);font-weight:500;">(3)</span> Structurer l'offre data B2B avec gouvernance robuste avant activation</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── NAVIGATION ── -->
+<nav class="nav">
+  <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">&#8592;</button>
+  <div class="nav-dots" id="dotContainer"></div>
+  <span class="slide-counter" id="slideCounter">1 / 13</span>
+  <button class="nav-btn" id="nextBtn" onclick="navigate(1)">&#8594;</button>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+  let isAnimating = false;
+
+  const dotContainer = document.getElementById('dotContainer');
+  const slideCounter = document.getElementById('slideCounter');
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goTo(i);
+    dotContainer.appendChild(dot);
+  });
+
+  function updateUI() {
+    document.querySelectorAll('.nav-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+    slideCounter.textContent = `${current + 1} / ${total}`;
+  }
+
+  function goTo(next) {
+    if (next === current || isAnimating || next < 0 || next >= total) return;
+    isAnimating = true;
+
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+
+    setTimeout(() => {
+      slides[current].classList.remove('exit');
+      current = next;
+      slides[current].classList.add('active');
+      updateUI();
+      setTimeout(() => { isAnimating = false; }, 500);
+    }, 250);
+  }
+
+  function navigate(dir) {
+    goTo(current + dir);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') navigate(-1);
+  });
+
+  // Touch support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) navigate(dx < 0 ? 1 : -1);
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
